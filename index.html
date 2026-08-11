@@ -501,7 +501,7 @@ body{font-family:Nunito,sans-serif;background:#f4f6fb;color:#1a1a2e;line-height:
   </div>
 
   <div class="btn-row" style="margin-top:1.2rem;">
-    <button class="btn" onclick="goTo(1);" style="background:#fff;color:#0066cc;border:2px solid #0066cc;box-shadow:none;">🔄 Recommencer depuis le début</button>
+    <button class="btn" onclick="resetAll();" style="background:#fff;color:#0066cc;border:2px solid #0066cc;box-shadow:none;">🔄 Recommencer depuis le début</button>
   </div>
 </div>
 
@@ -865,7 +865,90 @@ function doFinalCheck(){
 
 renderExplorer();
 
-/* ──────────── BILAN FINAL ──────────── */
+/* ──────────── RESET GLOBAL ──────────── */
+function resetAll(){
+  // Réinitialiser les scores
+  scores.a1=0; scores.a2=0; scores.a3=0; scores.a4=0;
+
+  // Reset activité 1 — quiz
+  document.querySelectorAll('#q1-form .card[data-correct]').forEach(c=>{
+    c.querySelectorAll('input').forEach(i=>{i.checked=false;i.disabled=false;});
+    c.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','incorrect','disabled'));
+    c.querySelector('.expl').classList.remove('show');
+  });
+  document.getElementById('r1').classList.remove('show');
+  document.getElementById('q1-submit').style.display='';
+  document.getElementById('q1-retry').style.display='none';
+  document.getElementById('n1').style.display='none';
+
+  // Reset activité 2 — situations
+  document.querySelectorAll('#situ-form .situ-card[data-correct]').forEach(c=>{
+    c.querySelectorAll('input').forEach(i=>{i.checked=false;i.disabled=false;});
+    c.querySelectorAll('.mopt').forEach(m=>m.classList.remove('correct','incorrect','disabled','selected'));
+    c.querySelector('.expl').classList.remove('show');
+  });
+  document.getElementById('r2').classList.remove('show');
+  document.getElementById('s2-submit').style.display='';
+  document.getElementById('s2-retry').style.display='none';
+  document.getElementById('n2').style.display='none';
+
+  // Reset activité 3 — ordre
+  ['steps1','steps2','steps3'].forEach(id=>{
+    const list=document.getElementById(id);
+    const items=[...list.querySelectorAll('.step-item')];
+    for(let i=items.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      list.appendChild(items[j]);
+      [items[i],items[j]]=[items[j],items[i]];
+    }
+    list.querySelectorAll('.step-item').forEach(item=>{
+      item.querySelector('.step-num').textContent='?';
+      item.classList.remove('correct-step','wrong-step');
+      item.setAttribute('draggable','true');
+    });
+    initOrder(id);
+  });
+  document.getElementById('r3').classList.remove('show');
+  document.getElementById('o3-submit').style.display='';
+  document.getElementById('o3-retry').style.display='none';
+  document.getElementById('n3').style.display='none';
+
+  // Reset activité 4 — mini explorateur
+  explorerState={
+    Bureau:[...folders.Bureau.map(f=>({...f}))],
+    Documents:[...folders.Documents.map(f=>({...f}))],
+    Images:[...folders.Images.map(f=>({...f}))],
+    Corbeille:[]
+  };
+  selectedFiles=[];
+  tasksDone=[false,false,false,false,false];
+  ['task1-panel','task2-panel','task3-panel','task4-panel','task5-panel'].forEach((id,i)=>{
+    document.getElementById(id).style.display=i===0?'block':'none';
+  });
+  ['btn-rename','btn-move','btn-delete','btn-check'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b) b.disabled=false;
+  });
+  ['fb1','fb2','fb3','fb4','fb5'].forEach(id=>{
+    const fb=document.getElementById(id);
+    if(fb){fb.textContent='';fb.className='task-fb';}
+  });
+  document.getElementById('r4').classList.remove('show');
+  document.getElementById('r4').style.display='none';
+  document.getElementById('s4-submit') && (document.getElementById('s4-submit').style.display='');
+  document.getElementById('n4').style.display='none';
+  currentFolder='Bureau';
+  renderExplorer();
+
+  // Reset bilan
+  document.getElementById('act-details').innerHTML='';
+  document.getElementById('review-box').style.display='none';
+  document.getElementById('review-list').innerHTML='';
+  document.getElementById('bar-avg').style.width='0%';
+  document.getElementById('avg-pct').textContent='';
+
+  goTo(1);
+}
 function showFinal(){
   const acts=[
     {
